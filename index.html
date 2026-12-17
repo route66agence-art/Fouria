@@ -362,7 +362,7 @@ a{color:#6B4F2C}a:hover{color:#3E2D17}
 <div style="display: flex; flex-direction: column; justify-content: space-between; height: 100px; font-size: 13px; line-height: 1"><span>😊</span><span>😌</span><span>😴</span><span>🤕</span></div>
 <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <div style="height: 100px; display: flex; align-items: stretch; gap: 3px; border-bottom: 1px solid #EFE4D0; background: repeating-linear-gradient(to bottom, #EFE4D0 0, #EFE4D0 1px, transparent 1px, transparent 33.3%)">
-<sc-for list="{{stWeeks}}" as="w" hint-placeholder-count="12"><div style="flex: 1; min-width: 0; position: relative"><sc-if value="{{w.has}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: 50%; bottom: {{w.y}}%; width: 9px; height: 9px; margin: 0 0 -4.5px -4.5px; border-radius: 50%; background: #8A6A3F"></span></sc-if></div></sc-for>
+<sc-for list="{{stWeeks}}" as="w" hint-placeholder-count="12"><div style="flex: 1; min-width: 0; position: relative"><sc-if value="{{w.seg}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 50%; top: 0; width: calc(100% + 3px); height: 100%; background: #8A6A3F; clip-path: polygon(0% {{w.a1}}%, 100% {{w.b1}}%, 100% {{w.b2}}%, 0% {{w.a2}}%)"></span></sc-if><sc-if value="{{w.has}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: 50%; bottom: {{w.y}}%; width: 9px; height: 9px; margin: 0 0 -4.5px -4.5px; border-radius: 50%; background: #8A6A3F"></span></sc-if></div></sc-for>
 </div>
 <div style="display: flex; justify-content: space-between; font-size: 10px; color: #7A6447"><span>{{stW0}}</span><span>{{stW1}}</span></div>
 </div>
@@ -562,6 +562,7 @@ class Component extends DCLogic {
     const filters = [['all', 'Toutes'], ['v', 'Vincent'], ['t', 'Tina']].map(([k, label]) => ({ label, on: k === 'all' ? (s.who === 'all' && s.act === 'all') : s.who === k, off: !(k === 'all' ? (s.who === 'all' && s.act === 'all') : s.who === k), pick: set(k === 'all' ? { who: 'all', act: 'all', menu: false } : { who: k, menu: false }) }));
     const visits = { '2026-12-18': 'pv', '2026-12-20': 'pt', '2026-12-21': 'pv', '2026-12-23': 'pt', '2026-12-27': 'pv', '2026-12-28': 'pt', '2027-01-03': 'pv', '2027-01-04': 'pt' };
     all.forEach((x) => { const cur = visits[x.k]; visits[x.k] = !cur || cur.startsWith('p') ? x.c : (cur.includes(x.c) ? cur : 'vt'); });
+    const fem = (t) => /^(consultation|visite|vaccination|radio|échographie|prise de sang|ostéopathie)/i.test(t);
     const sante = {}; s.soinList.forEach((x) => { if (x.done) sante[x.k] = 's'; else if (sante[x.k] !== 's') sante[x.k] = 'sp'; });
     const MNs = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
     const longDate = (k) => { const [y, m, d] = k.split('-'); return (d === '01' ? '1er' : Number(d)) + ' ' + MNs[Number(m) - 1] + (y !== '2026' ? ' ' + y : ''); };
@@ -588,13 +589,13 @@ class Component extends DCLogic {
     const dayTitle = 'Le ' + (Number(dd) === 1 ? '1er' : Number(dd)) + ' ' + MN[Number(mm) - 1].toLowerCase() + (yy !== '2026' ? ' ' + yy : '');
     const detail = { v: ['Séance de Vincent'], t: ['Séance de Tina'], vt: ['Séance de Vincent', 'Séance de Tina'], pv: ['Vincent prévoit d’y aller'], pvt: ['Vincent prévoit d’y aller', 'Tina prévoit d’y aller'], pt: ['Tina prévoit d’y aller'] };
     let dayItems = k ? detail[k].slice() : [];
-    s.soinList.filter((x) => x.k === s.day).forEach((x) => dayItems.push('Santé · ' + x.t + (x.done ? ' fait par ' + x.who : ' prévu')));
+    s.soinList.filter((x) => x.k === s.day).forEach((x) => dayItems.push('Santé · ' + x.t + (x.done ? (fem(x.t) ? ' faite par ' : ' fait par ') + x.who : (fem(x.t) ? ' prévue' : ' prévu'))));
     s.alimHist.filter((h) => h.k === s.day).forEach((h) => dayItems.push('Alimentation · ' + h.t + ' (' + h.who + ')'));
     const daySeances = all.filter((x) => x.k === s.day).map((x) => ({ who: x.c === 'v' ? 'Vincent' : 'Tina', col: x.c === 'v' ? '#2563C9' : '#1F7A4D', det: x.det, duree: x.duree, mood: x.mood, nivTxt2: x.niv ? ' · TT ' + x.nivTxt : '', note: x.note, noteTxt: x.note ? ' · « ' + x.note + ' »' : '', open: set({ detail: x.id, zoom: null }) }));
     if (daySeances.length) dayItems = dayItems.filter((t) => !t.startsWith('Séance de'));
     if (!dayItems.length && !daySeances.length) dayItems = ['Rien de noté ce jour-là.'];
     const santeTabs = [['todo', 'À venir'], ['done', 'Faits']].map(([key, label]) => ({ label, on: s.sante === key, off: s.sante !== key, pick: set({ sante: key }) }));
-    const soins = s.soinList.map((x, i) => ({ x, i })).filter(({ x }) => (s.sante === 'todo') !== x.done).sort((a, b) => (s.sante === 'todo' ? 1 : -1) * (a.x.k < b.x.k ? -1 : 1)).map(({ x, i }) => ({ n: x.n || '', hasN: !!x.n, t: x.t, d: x.done ? 'Fait le ' + longDate(x.k) + ' par ' + x.who : 'Prévu le ' + longDate(x.k), todo: !x.done, done: () => this.setState({ soinList: this.state.soinList.map((y, k) => k === i ? { ...y, done: true, who: 'Vincent', k: '2026-12-16' } : y) }) }));
+    const soins = s.soinList.map((x, i) => ({ x, i })).filter(({ x }) => (s.sante === 'todo') !== x.done).sort((a, b) => (s.sante === 'todo' ? 1 : -1) * (a.x.k < b.x.k ? -1 : 1)).map(({ x, i }) => ({ n: x.n || '', hasN: !!x.n, t: x.t, d: x.done ? (fem(x.t) ? 'Faite le ' : 'Fait le ') + longDate(x.k) + ' par ' + x.who : (fem(x.t) ? 'Prévue le ' : 'Prévu le ') + longDate(x.k), todo: !x.done, done: () => this.setState({ soinList: this.state.soinList.map((y, k) => k === i ? { ...y, done: true, who: 'Vincent', k: '2026-12-16' } : y) }) }));
     const soinTypeList = ['Consultation véto', 'Vermifuge', 'Maréchal', 'Vaccin', 'Dentiste', 'Ostéo', 'Autre'];
     const soinTypes = soinTypeList.map((label) => ({ label, on: s.soinType === label, off: s.soinType !== label, pick: set({ soinType: label }) }));
     const icons = {
@@ -632,7 +633,8 @@ class Component extends DCLogic {
     const stMoods = moodList.map(([e, label]) => ({ e, label, n: sel.filter((x) => x.mood.endsWith(' ' + label)).length }));
     const wk = {}; sel.forEach((x) => { const [y, m, d] = x.k.split('-').map(Number); const t = Date.UTC(y, m - 1, d); const mon = t - ((new Date(t).getUTCDay() + 6) % 7) * 864e5; (wk[mon] = wk[mon] || []).push(moodScore[x.mood.split(' ').slice(1).join(' ')] || 3); });
     const wkKeys = Object.keys(wk).map(Number).sort((a, b) => a - b);
-    const stWeeks = wkKeys.map((t) => { const v = wk[t].reduce((a, b) => a + b, 0) / wk[t].length; return { has: true, y: Math.round((v - 1) / 4 * 100) }; });
+    const wkY = wkKeys.map((t) => { const v = wk[t].reduce((a, b) => a + b, 0) / wk[t].length; return Math.round((v - 1) / 4 * 100); });
+    const stWeeks = wkY.map((y, i) => { const n = wkY[i + 1]; const seg = n !== undefined; return { has: true, y, seg, a1: 100 - y - 1.2, a2: 100 - y + 1.2, b1: seg ? 100 - n - 1.2 : 0, b2: seg ? 100 - n + 1.2 : 0 }; });
     const fmtD = (k) => { const [y, m, d] = k.split('-').map(Number); return (d === 1 ? '1er' : d) + ' ' + MNc[m - 1]; };
     const wkLbl = (t) => fmtD(new Date(t).toISOString().slice(0, 10));
     const ttS = sel.filter((x) => x.niv).slice().reverse();
