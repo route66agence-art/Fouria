@@ -634,7 +634,8 @@ class Component extends DCLogic {
     const wk = {}; sel.forEach((x) => { const [y, m, d] = x.k.split('-').map(Number); const t = Date.UTC(y, m - 1, d); const mon = t - ((new Date(t).getUTCDay() + 6) % 7) * 864e5; (wk[mon] = wk[mon] || []).push(moodScore[x.mood.split(' ').slice(1).join(' ')] || 3); });
     const wkKeys = Object.keys(wk).map(Number).sort((a, b) => a - b);
     const wkY = wkKeys.map((t) => { const v = wk[t].reduce((a, b) => a + b, 0) / wk[t].length; return Math.round((v - 1) / 4 * 100); });
-    const stWeeks = wkY.map((y, i) => { const n = wkY[i + 1]; const seg = n !== undefined; return { has: true, y, seg, a1: 100 - y - 1.2, a2: 100 - y + 1.2, b1: seg ? 100 - n - 1.2 : 0, b2: seg ? 100 - n + 1.2 : 0 }; });
+    const fw = typeof window === 'undefined' ? 390 : (window.innerWidth >= 600 ? 390 : Math.min(window.innerWidth, 520)); const colW = Math.max(4, (fw - 86 - 3 * Math.max(0, wkY.length - 1)) / Math.max(1, wkY.length)) + 3;
+    const stWeeks = wkY.map((y, i) => { const n = wkY[i + 1]; const seg = n !== undefined; const h = seg ? 1.2 * Math.sqrt(1 + Math.pow((n - y) / colW, 2)) : 0; return { has: true, y, seg, a1: 100 - y - h, a2: 100 - y + h, b1: seg ? 100 - n - h : 0, b2: seg ? 100 - n + h : 0 }; });
     const fmtD = (k) => { const [y, m, d] = k.split('-').map(Number); return (d === 1 ? '1er' : d) + ' ' + MNc[m - 1]; };
     const wkLbl = (t) => fmtD(new Date(t).toISOString().slice(0, 10));
     const ttS = sel.filter((x) => x.niv).slice().reverse();
