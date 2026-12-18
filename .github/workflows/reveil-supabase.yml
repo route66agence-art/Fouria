@@ -1,0 +1,19 @@
+# Réveil quotidien : une petite requête à Supabase pour que le projet gratuit ne soit pas mis en pause
+# (Supabase met en pause un projet gratuit après 7 jours sans activité).
+name: Réveil Supabase
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Petite lecture
+        run: |
+          code=$(curl -s -o /tmp/r.txt -w '%{http_code}' -X POST \
+            'https://feniiwohngqbaqkaxwcv.supabase.co/rest/v1/rpc/ping' \
+            -H 'apikey: sb_publishable_zhsMuPQPhkKIYmHNewrqSQ_OUKzk85M' \
+            -H 'Content-Type: application/json' -d '{}')
+          echo "Réponse $code : $(cat /tmp/r.txt)"
+          test "$code" -lt 500
