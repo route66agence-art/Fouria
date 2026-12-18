@@ -4,7 +4,7 @@ import { api as realApi } from './api-supabase.js';
 import { makeDemoApi } from './api-demo.js';
 
 const q = new URLSearchParams(location.search);
-const api = q.has('demo') ? makeDemoApi({ me: q.get('moi') === 't' ? 't' : 'v', empty: q.get('demo') === 'vide' }) : realApi;
+const api = (q.has('demo') || window.__FOURIA_DEMO__) ? makeDemoApi({ me: q.get('moi') === 't' ? 't' : 'v', empty: q.get('demo') === 'vide' }) : realApi;
 const Component = makeComponent(api);
 const comp = new Component({});
 window.__fouria = comp;

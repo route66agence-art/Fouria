@@ -81,7 +81,7 @@ export function makeDemoApi(opts) {
       return await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
     },
     async removePhotos() {},
-    async signUrls(paths) { return Object.fromEntries(paths.map((p) => [p, p])); },
+    async signUrls(paths) { const m = window.__FOURIA_PICS__ || {}; return Object.fromEntries(paths.map((p) => [p, m[p] || p])); },
     async addVisit(jour) { await wait(60); fail(); db.visites.push({ id: nextId++, jour, auteur: uid }); changed(); },
     async removeVisit(jour) { await wait(60); fail(); db.visites = db.visites.filter((x) => !(x.jour === jour && x.auteur === uid)); changed(); },
     async addSoin(row) { await wait(); fail(); db.soins.push({ id: nextId++, auteur: uid, ...clone(row) }); changed(); },
