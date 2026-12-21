@@ -1,5 +1,5 @@
 // Service worker : l'appli s'ouvre même avec un réseau faible. Les données passent toujours par le réseau.
-const CACHE = 'fouria-a92f966c39';
+const CACHE = 'fouria-cdb8389a3b';
 const SHELL = ['./', 'index.html', 'assets/app.js', 'manifest.webmanifest', 'img/fouria.jpg', 'img/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('fouria-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

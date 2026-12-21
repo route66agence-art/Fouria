@@ -300,7 +300,7 @@ export function makeComponent(api) {
         openStats: set({ stats: true, exportMsg: '' }), closeStats: set({ stats: false, pick: null }), isAct: s.tab === 'act', isPlan: s.tab === 'plan', hasDetail: !!detailX, daySeances, backLbl: s.tab === 'plan' ? 'Planning' : 'Activités',
         closeDetail: set({ detail: null, zoom: null }), hasZoom: !!s.zoom, zoomSrc: s.zoom || '', closeZoom: set({ zoom: null }), dt,
         fNote: s.fNote, hasActs: chosen.length > 0, actLines, totalTxt: totalMin ? fmtDur(totalMin) : '—',
-        ttStartOpts: lvl(s.tt[0]), ttEndOpts: lvl(s.tt[1]), ttStartPick: (e) => this.setState({ tt: [Number(e.target.value), this.state.tt[1]] }), ttEndPick: (e) => this.setState({ tt: [this.state.tt[0], Number(e.target.value)] }),
+        ttS: Object.fromEntries(Array.from({ length: 11 }, (_, v) => ['s' + v, v === s.tt[0]])), ttE: Object.fromEntries(Array.from({ length: 11 }, (_, v) => ['s' + v, v === s.tt[1]])), ttStartPick: (e) => this.setState({ tt: [Number(e.target.value), this.state.tt[1]] }), ttEndPick: (e) => this.setState({ tt: [this.state.tt[0], Number(e.target.value)] }),
         confirmDel: s.confirmDel && !!detailX, askDel: set({ confirmDel: true }), cancelDel: set({ confirmDel: false }),
         doDel: async () => { const x = detailX; if (!x) return; this.setState({ confirmDel: false }); const ok = await this.run('Suppression…', () => api.deleteSeance(x.id)); if (ok) { this.setState({ detail: null, zoom: null }); api.removePhotos(x.paths).catch(() => {}); } },
         chFrom: (e) => { const kk = this.vd(e.target.value); this.setState(kk ? { fromK: kk, fromTxt: undefined, rangeErr: '' } : { fromTxt: e.target.value, rangeErr: 'Date de début non valide (jj/mm/aaaa).' }); },
