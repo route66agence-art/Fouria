@@ -210,7 +210,8 @@ export function makeComponent(api) {
       const monthAt = (i) => { const t = curY * 12 + (curM - 1) + s.monthOff + i, y = Math.floor(t / 12), m = t % 12 + 1; const off = (new Date(y, m - 1, 1).getDay() + 6) % 7, days = new Date(y, m, 0).getDate(); return mkMonth(MN[m - 1] + ' ' + y, y, m, off, days); };
       const frameH = window.innerWidth >= 600 ? Math.min(844, window.innerHeight - 24) : window.innerHeight;
       const dayLoad = all.filter((x) => x.k === s.day).length * 60 + (s.soinList.filter((x) => x.k === s.day).length + s.alimHist.filter((h) => h.k === s.day).length) * 22;
-      const short = frameH - dayLoad < 700;
+      const myDay = s.day <= today ? all.find((x) => x.k === s.day && x.mine) : null;
+      const short = frameH - dayLoad - (myDay ? 32 : 0) < 700;
       const months = short ? [monthAt(0)] : [monthAt(0), monthAt(1)];
       const k = visits[s.day];
       const [yy, mm, dd] = s.day.split('-');
@@ -404,8 +405,9 @@ export function makeComponent(api) {
         menuOpen: s.menu, toggleMenu: set({ menu: !s.menu }), actOn: s.act !== 'all', actOff: s.act === 'all', actLabel: s.act,
         actMenu: ['Toutes les activités', ...actList].map((label, i) => { const kk = i === 0 ? 'all' : label; return { label, on: s.act === kk, off: s.act !== kk, pick: set({ act: kk, menu: false }) }; }),
         noSeance: seances.length === 0, noSeanceTxt: all.length ? 'Aucune séance pour ce filtre.' : 'Aucune séance notée pour l’instant. Touchez + pour en ajouter une.',
-        dayBtn: s.day <= today ? 'Noter la séance' : (iPlanned ? 'Annuler ma visite' : 'J’y vais ce jour-là'),
-        dayAction: s.day <= today ? set(newSeance) : () => {
+        dayBtn: myDay ? 'Voir ma séance' : s.day <= today ? 'Noter la séance' : (iPlanned ? 'Annuler ma visite' : 'J’y vais ce jour-là'),
+        hasAddOther: !!myDay, addOther: set(newSeance),
+        dayAction: myDay ? set({ detail: myDay.id, zoom: null }) : s.day <= today ? set(newSeance) : () => {
           const day = this.state.day, on = !this.state.visList.some((x) => x.k === day && x.mine);
           const before = this.state.visList;
           this.setState({ visList: on ? [...this.state.visList, { k: day, c: meCode, mine: true }] : this.state.visList.filter((x) => !(x.k === day && x.mine)) });
