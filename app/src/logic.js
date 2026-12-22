@@ -8,7 +8,7 @@ const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return k
 const toFr = (k) => k.split('-').reverse().join('/');
 const fourMonthsStart = (k) => { const [y, m] = k.split('-').map(Number); return keyOf(new Date(y, m - 4, 1)); };
 
-const WHO = { v: { label: 'Vincent', col: '#2563C9' }, t: { label: 'Tina', col: '#1F7A4D' } };
+const WHO = { v: { label: 'Vincent', col: '#3D6AA8' }, t: { label: 'Tina', col: '#3A7558' } };
 const actList = ['Travail monté', 'Travail à pied', 'TT', 'Longe', 'Balade', 'Broutage', 'Pansage', 'Soins', 'Autre'];
 const moodList = [['😌', 'Calme'], ['😊', 'Content'], ['🤩', 'Joueur'], ['😴', 'Fatigué'], ['😬', 'Nerveux'], ['😤', 'Têtu'], ['🤕', 'Pas en forme']];
 const moodName = (m) => String(m || '').split(' ').slice(1).join(' ');
