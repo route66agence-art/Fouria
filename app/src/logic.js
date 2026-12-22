@@ -44,7 +44,7 @@ export function makeComponent(api) {
       const today = todayK(), [ty, tm] = today.split('-').map(Number);
       this.uid = null; this.profils = []; this.urlCache = {}; this.urlTime = 0; this.f = {};
       this.state = {
-        phase: 'loading', loadErr: false, loginErr: '', loginBusy: false, whoErr: '', toast: '', busy: '', ask: null,
+        phase: 'loading', home: true, loadErr: false, loginErr: '', loginBusy: false, whoErr: '', toast: '', busy: '', ask: null,
         sList: [], soinList: [], alimHist: [], ration: [], visList: [],
         confirmDel: false, tab: 'plan', who: 'all', sante: 'todo', form: null, acts: [], mood: 'Content', day: today, soinMode: 'plan', stats: false,
         period: '4m', pick: null, fromK: fourMonthsStart(today), toK: today, pkY: ty, pkM: tm, monthOff: 0, act: 'all', menu: false, dates: {}, dp: null,
@@ -120,7 +120,7 @@ export function makeComponent(api) {
     async logout() {
       try { await api.logout(); } catch (e) { /* déjà déconnecté */ }
       this.uid = null; this.profils = []; this.f = {};
-      this.setState({ phase: 'login', stats: false, form: null, detail: null, sList: [], soinList: [], alimHist: [], ration: [], visList: [], loginErr: '', tab: 'plan' });
+      this.setState({ phase: 'login', home: true, stats: false, form: null, detail: null, sList: [], soinList: [], alimHist: [], ration: [], visList: [], loginErr: '', tab: 'plan' });
     }
     async chooseWho(code) {
       try { await api.setProfile(code, WHO[code].label); await this.enter(); } catch (e) {
@@ -232,7 +232,7 @@ export function makeComponent(api) {
       const soinTypeList = ['Consultation véto', 'Vermifuge', 'Maréchal', 'Vaccin', 'Dentiste', 'Ostéo', 'Autre'];
       const soinTypes = soinTypeList.map((label) => ({ label, on: s.soinType === label, off: s.soinType !== label, pick: set({ soinType: label }) }));
       const titles = { act: 'Activités', plan: 'Planning', sante: 'Santé', alim: 'Alimentation' };
-      const tabs = ['plan', 'act', 'sante', 'alim'].map((key) => ({ label: titles[key], iPlan: key === 'plan', iAct: key === 'act', iSante: key === 'sante', iAlim: key === 'alim', color: s.tab === key ? '#3E2D17' : '#7A6447', weight: s.tab === key ? 800 : 600, pick: set({ tab: key, form: null, detail: null, zoom: null, stats: false, who: 'all', act: 'all', menu: false }) }));
+      const tabs = ['plan', 'act', 'sante', 'alim'].map((key) => ({ label: titles[key], iPlan: key === 'plan', iAct: key === 'act', iSante: key === 'sante', iAlim: key === 'alim', color: s.tab === key && !s.home ? '#3E2D17' : '#7A6447', weight: s.tab === key && !s.home ? 800 : 600, pick: set({ home: false, tab: key, form: null, detail: null, zoom: null, stats: false, who: 'all', act: 'all', menu: false }) }));
       const acts = actList.map((label) => { const on = s.acts.includes(label); return { label, on, off: !on, pick: () => this.setState({ saveErr: '', acts: on ? s.acts.filter((a) => a !== label) : [...s.acts, label] }) }; });
       const chosen = s.acts.filter((a) => actList.includes(a));
       const actLines = chosen.map((label) => { const val = s.durs[label] || '', pr = parseDur(val), nm = 'dur' + actList.indexOf(label), shown = !!(pr.err && s.touched[label]); return { label, name: nm, val, ok: !shown, bad: shown, blur: () => setTimeout(() => { const a = document.activeElement; if (a && a.getAttribute && a.getAttribute('name') === nm) return; if (!this.state.touched[label]) this.setState({ touched: { ...this.state.touched, [label]: true } }); }, 0), msg: pr.err || '', isTT: label === 'TT', input: (e) => this.setState({ durs: { ...this.state.durs, [label]: e.target.value }, touched: { ...this.state.touched, [label]: false } }) }; });
@@ -420,6 +420,7 @@ export function makeComponent(api) {
         openForm: () => { this.f = {}; this.soinNote = ''; this.soinOther = ''; this.setState({ ...newSeance, soinErr: '', alimErr: '', soinType: 'Vermifuge', soinMode: 'plan', alimItem: 'Granulés', form: s.tab === 'sante' ? 'soin' : s.tab === 'alim' ? 'alim' : 'seance' }); },
         closeForm: set({ form: null, saveErr: '', dp: null, detail: s.editing ? s.editId : s.detail, editing: false }),
         formSeance: s.form === 'seance', formSoin: s.form === 'soin',
+        showHome: !!s.home, leaveHome: set({ home: false, tab: 'plan' }), homeDate: (() => { const j = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'], d = new Date(); return j[d.getDay()] + ' ' + (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MNs[d.getMonth()]; })(),
         seances, filters, months, dayTitle, dayItems, santeTabs, soins, noSoin: !soins.length, noSoinTxt: s.sante === 'todo' ? 'Aucun soin prévu.' : 'Aucun soin fait pour l’instant.', tabs, acts, moods, soinModes,
         soinDateLabel: s.soinMode === 'plan' ? 'Date prévue' : 'Date du soin', hasSoinErr: !!s.soinErr, soinErr: s.soinErr || '', inSoinNote: (e) => { this.soinNote = e.target.value; }, soinTypes, soinAutre: s.soinType === 'Autre', inSoinOther: (e) => { this.soinOther = e.target.value; },
         saveSoin: async () => {

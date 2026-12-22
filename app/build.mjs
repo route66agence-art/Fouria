@@ -53,7 +53,7 @@ writeFileSync(out + 'manifest.webmanifest', JSON.stringify({
 }, null, 2));
 writeFileSync(out + 'sw.js', readFileSync('src/sw.js', 'utf8').replace('__VERSION__', ver));
 mkdirSync(out + 'img', { recursive: true }); mkdirSync(out + 'demo', { recursive: true });
-for (const f of ['fouria.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) copyFileSync('static/' + f, out + 'img/' + f);
+for (const f of ['fouria.jpg', 'accueil.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) copyFileSync('static/' + f, out + 'img/' + f);
 for (const n of [1, 2, 3, 4]) copyFileSync('static/p' + n + '.jpg', out + 'demo/p' + n + '.jpg');
 if (!existsSync(out + '.nojekyll')) writeFileSync(out + '.nojekyll', '');
 console.log('ok', ver, js.length);
