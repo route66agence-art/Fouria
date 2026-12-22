@@ -211,7 +211,7 @@ export function makeComponent(api) {
       const frameH = window.innerWidth >= 600 ? Math.min(844, window.innerHeight - 24) : window.innerHeight;
       const dayLoad = all.filter((x) => x.k === s.day).length * 60 + (s.soinList.filter((x) => x.k === s.day).length + s.alimHist.filter((h) => h.k === s.day).length) * 22;
       const myDay = s.day <= today ? all.find((x) => x.k === s.day && x.mine) : null;
-      const short = frameH - dayLoad - (myDay ? 32 : 0) < 700;
+      const short = frameH - dayLoad < 700;
       const months = short ? [monthAt(0)] : [monthAt(0), monthAt(1)];
       const k = visits[s.day];
       const [yy, mm, dd] = s.day.split('-');
@@ -337,7 +337,10 @@ export function makeComponent(api) {
           if (!chosenNow.length) return this.setState({ saveErr: 'Cochez au moins une activité.' });
           const bad = chosenNow.filter((a) => !parseDur(st.durs[a]).min);
           if (bad.length) return this.setState({ saveErr: 'Indiquez une durée valide pour : ' + bad.map((a) => (a === 'Autre' && (st.autreTxt || '').trim() ? st.autreTxt.trim() : a)).join(', ') + '.', touched: Object.fromEntries(chosenNow.map((a) => [a, true])) });
+          const old0 = st.editing ? st.sList.find((y) => y.id === st.editId) : null;
           if (kk > todayK()) return this.setState({ saveErr: 'Une séance ne peut pas être notée dans le futur. Utilisez « J’y vais ce jour-là » dans le planning.' });
+          const dup = st.sList.find((y) => y.mine && y.k === kk && !(old0 && y.id === old0.id));
+          if (dup) return this.setState({ saveErr: 'Vous avez déjà noté une séance ce jour-là. Ouvrez-la et utilisez « Modifier » pour la compléter.' });
           const moodE = (moodList.find(([, l]) => l === st.mood) || ['😊'])[0];
           const old = st.editing ? st.sList.find((y) => y.id === st.editId) : null;
           let newId = old ? old.id : null; let paths = [];
@@ -406,7 +409,6 @@ export function makeComponent(api) {
         actMenu: ['Toutes les activités', ...actList].map((label, i) => { const kk = i === 0 ? 'all' : label; return { label, on: s.act === kk, off: s.act !== kk, pick: set({ act: kk, menu: false }) }; }),
         noSeance: seances.length === 0, noSeanceTxt: all.length ? 'Aucune séance pour ce filtre.' : 'Aucune séance notée pour l’instant. Touchez + pour en ajouter une.',
         dayBtn: myDay ? 'Voir ma séance' : s.day <= today ? 'Noter la séance' : (iPlanned ? 'Annuler ma visite' : 'J’y vais ce jour-là'),
-        hasAddOther: !!myDay, addOther: set(newSeance),
         dayAction: myDay ? set({ detail: myDay.id, zoom: null }) : s.day <= today ? set(newSeance) : () => {
           const day = this.state.day, on = !this.state.visList.some((x) => x.k === day && x.mine);
           const before = this.state.visList;
